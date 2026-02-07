@@ -1,0 +1,30 @@
+{
+  "name": "mediawiki-editor",
+  "version": "1.0.0",
+  "description": "MediaWiki页面编辑器技能，专为中医医案内容优化",
+  "main": "scripts/converter.js",
+  "scripts": {
+    "test": "echo \"运行测试...\" && node scripts/converter.js markdown examples/test.md",
+    "convert": "node scripts/converter.js",
+    "api-test": "./scripts/mediawiki-api.sh test"
+  },
+  "keywords": [
+    "mediawiki",
+    "wiki",
+    "中医",
+    "医案",
+    "openclaw",
+    "技能"
+  ],
+  "author": "OpenClaw技能团队",
+  "license": "MIT",
+  "dependencies": {
+    "mustache": "^4.2.0"
+  },
+  "files": [
+    "SKILL.md",
+    "config/",
+    "scripts/",
+    "examples/"
+  ]
+}

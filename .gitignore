@@ -1,0 +1,45 @@
+# 依赖
+node_modules/
+package-lock.json
+
+# 临时文件
+*.log
+*.tmp
+*~
+*.bak
+
+# 输出目录
+output/
+
+# 医案数据文件（用户生成的内容）
+cases/processed/
+cases/pending/*.json
+
+# 本地配置
+config/local-*.json
+config/mediawiki-config.sh
+config/*.bak
+*.local.sh
+.env
+.env.local
+
+# IDE文件
+.vscode/
+.idea/
+*.swp
+
+# 测试文件
+test_*.js
+tmp_*.sh
+
+# 系统文件
+.DS_Store
+Thumbs.db
+
+# 打包文件
+*.tgz
+*.zip
+
+# 运行时文件
+.cache/
+.temp/

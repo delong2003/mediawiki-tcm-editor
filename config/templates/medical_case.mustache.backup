@@ -1,0 +1,35 @@
+{{医案信息
+|患者 = {{patient}}
+|主诉 = {{chief_complaint}}
+|症状 = {{#symptoms}}{{.}}<br/>{{/symptoms}}
+|处方 = {{prescription}}
+|疗效 = {{effect}}
+|医家 = {{doctor}}
+|整理时间 = {{date}}
+}}
+
+== 临床表现 ==
+{{clinical_manifestation}}
+
+== 病机分析 ==
+{{pathogenesis_analysis}}
+
+== 治则治法 ==
+{{treatment_principle}}
+
+== 处方用药 ==
+{{prescription_detail}}
+
+== 疗效观察 ==
+{{effect_observation}}
+
+== 按语 ==
+{{notes}}
+
+== 参考文献 ==
+{{#references}}
+* {{.}}
+{{/references}}
+
+{{#categories}}[[Category:{{.}}]]
+{{/categories}}
