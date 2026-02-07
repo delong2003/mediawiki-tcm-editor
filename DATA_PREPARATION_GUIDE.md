@@ -291,7 +291,7 @@ jq -r '.categories[]?' cases/**/*.json 2>/dev/null | sort | uniq -c | sort -rn
 
 ## 下一步：网络部署
 
-完成数据准备后，下一步是将技能部署到能访问wiki.chsoc.com的内部网络机器：
+完成数据准备后，下一步是将技能部署到能访问wiki.wiki.example.com的内部网络机器：
 
 1. **复制技能文件**到内网机器
 2. **配置环境变量**（URL、用户名、密码）

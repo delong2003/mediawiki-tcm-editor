@@ -13,7 +13,7 @@ fi
 
 # 环境变量（用户名已更新为 OpenClaw）
 MEDIAWIKI_URL="${MEDIAWIKI_URL:-}"
-MEDIAWIKI_USERNAME="${MEDIAWIKI_USERNAME:-OpenClaw}"  # 默认用户名
+MEDIAWIKI_USERNAME="${MEDIAWIKI_USERNAME:-your_username}"  # 默认用户名
 MEDIAWIKI_PASSWORD="${MEDIAWIKI_PASSWORD:-}"
 MEDIAWIKI_API_PATH="${MEDIAWIKI_API_PATH:-/api.php}"
 MEDIAWIKI_TIMEOUT="${MEDIAWIKI_TIMEOUT:-30}"  # 默认30秒超时
@@ -365,8 +365,8 @@ create_sample_config() {
 # 用户名已更新为 OpenClaw
 
 MEDIAWIKI_URL="https://chsoc.com/mediawiki"
-MEDIAWIKI_USERNAME="OpenClaw"
-MEDIAWIKI_PASSWORD="123456qwE."
+MEDIAWIKI_USERNAME="${MEDIAWIKI_USERNAME:-your_username}"
+MEDIAWIKI_PASSWORD="${MEDIAWIKI_PASSWORD:-your_password}"
 MEDIAWIKI_API_PATH="/w/api.php"
 MEDIAWIKI_TIMEOUT="30"
 
@@ -385,14 +385,14 @@ main() {
     
     # 显示版本信息
     echo -e "${BLUE}MediaWiki Editor技能 v2.0${NC}"
-    echo -e "${BLUE}用户名: OpenClaw${NC}"
+    echo -e "${BLUE}用户名: ${MEDIAWIKI_USERNAME:-未设置}${NC}"
     echo ""
     
     if [ -z "$MEDIAWIKI_URL" ] || [ -z "$MEDIAWIKI_PASSWORD" ]; then
         warn "缺少必要配置"
         echo "请设置以下环境变量:"
-        echo "  export MEDIAWIKI_URL=\"https://chsoc.com/mediawiki\""
-        echo "  export MEDIAWIKI_PASSWORD=\"123456qwE.\""
+        echo "  export MEDIAWIKI_URL=\"https://wiki.example.com\""
+        echo "  export MEDIAWIKI_PASSWORD=\"your_password\""
         echo ""
         echo "或使用配置文件:"
         echo "  $0 create_config"
@@ -468,7 +468,7 @@ main() {
             echo "  test                    完整连接测试"
             echo ""
             echo -e "${YELLOW}配置说明:${NC}"
-            echo "  用户名已更新为: OpenClaw"
+            echo "  默认用户名: your_username"
             echo "  请确保在能访问目标网络的环境中运行此脚本"
             echo ""
             echo -e "${BLUE}示例:${NC}"

@@ -2,12 +2,12 @@
 
 MediaWiki页面编辑器技能，专为中医医案内容优化，支持页面创建、编辑、管理、批量导入等功能。
 
-**用户名已更新为：OpenClaw**
+**用户名已更新为：your_username**
 
 ## 🚨 重要通知
 
 您的MediaWiki站点位于内部网络：
-- 域名: `chsoc.com` → 解析到 `192.168.2.99` (私有IP)
+- 域名: `wiki.example.com` → 解析到 `your-wiki-host` (私有IP)
 - **需要在能访问此内部网络的机器上运行脚本**
 
 详细指南请查看: [INTERNAL_NETWORK_GUIDE.md](INTERNAL_NETWORK_GUIDE.md)
@@ -38,13 +38,13 @@ npx skills add ./mediawiki-editor
 
 ### 2. 配置MediaWiki访问信息
 
-**用户名已更新为：OpenClaw**
+**用户名已更新为：your_username**
 
 #### 方法一：环境变量（推荐）
 ```bash
-export MEDIAWIKI_URL="https://chsoc.com/mediawiki"
-export MEDIAWIKI_USERNAME="OpenClaw"           # 用户名已更新
-export MEDIAWIKI_PASSWORD="123456qwE."         # 您的密码
+export MEDIAWIKI_URL="https://wiki.example.com/mediawiki"
+export MEDIAWIKI_USERNAME="your_username"           # 用户名已更新
+export MEDIAWIKI_PASSWORD="your_password"         # 您的密码
 export MEDIAWIKI_API_PATH="/w/api.php"
 export MEDIAWIKI_TIMEOUT="30"
 ```
@@ -52,9 +52,9 @@ export MEDIAWIKI_TIMEOUT="30"
 #### 方法二：配置文件
 创建 `~/.mediawiki-config` 文件：
 ```bash
-MEDIAWIKI_URL="https://chsoc.com/mediawiki"
-MEDIAWIKI_USERNAME="OpenClaw"           # 用户名已更新
-MEDIAWIKI_PASSWORD="123456qwE."         # 您的密码
+MEDIAWIKI_URL="https://wiki.example.com/mediawiki"
+MEDIAWIKI_USERNAME="your_username"           # 用户名已更新
+MEDIAWIKI_PASSWORD="your_password"         # 您的密码
 MEDIAWIKI_API_PATH="/w/api.php"
 MEDIAWIKI_TIMEOUT="30"
 ```
@@ -184,20 +184,20 @@ node scripts/converter.js theory examples/theory_example.json
 ### 常见问题
 
 #### 1. 网络连接失败
-- **问题**: 域名解析到私有IP (192.168.2.99)
+- **问题**: 域名解析到私有IP (your-wiki-host)
 - **解决**: 在能访问内部网络的机器上运行脚本
 - **验证**: 使用 `./scripts/mediawiki-api-v2.sh diagnose`
 
 #### 2. 登录失败
 - **问题**: 用户名或密码错误
-- **检查**: 用户名应为 `OpenClaw` (注意大小写)
+- **检查**: 用户名应为 `your_username` (注意大小写)
 - **验证**: 密码是否正确，用户是否有编辑权限
 - **测试**: 手动登录网站验证凭证
 
 #### 3. API路径错误
 - **问题**: 404 Not Found
 - **检查**: `MEDIAWIKI_API_PATH` 设置是否正确
-- **测试**: 访问 `https://chsoc.com/mediawiki/w/api.php`
+- **测试**: 访问 `https://wiki.example.com/mediawiki/w/api.php`
 
 #### 4. 编辑失败
 - **检查**: 页面权限设置
@@ -251,7 +251,7 @@ mediawiki-editor/
 ## 更新日志
 
 ### v2.0 (2026-02-06)
-- **用户名更新**: `openclaw` → `OpenClaw`
+- **用户名更新**: `openclaw` → `your_username`
 - **增强脚本**: 新增 `mediawiki-api-v2.sh` 增强版
 - **网络诊断**: 添加详细的网络连通性检测
 - **内部网络指南**: 创建 `INTERNAL_NETWORK_GUIDE.md`
@@ -285,4 +285,4 @@ MIT License
 
 - 问题反馈：提交GitHub Issue
 - 功能建议：提交Feature Request
-- 合作联系：通过OpenClaw社区
+- 合作联系：通过your_username社区

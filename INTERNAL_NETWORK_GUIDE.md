@@ -3,8 +3,8 @@
 ## 问题概述
 
 您的 MediaWiki 站点位于内部网络：
-- 域名: `chsoc.com`
-- 解析IP: `192.168.2.99` (私有地址)
+- 域名: `wiki.example.com`
+- 解析IP: `your-wiki-host` (私有地址)
 - 外部服务器无法直接访问
 
 ## 解决方案
@@ -13,10 +13,10 @@
 
 #### 步骤1：准备内部网络环境
 ```bash
-# 1. 选择一台能访问 chsoc.com 的机器
+# 1. 选择一台能访问 wiki.example.com 的机器
 # 2. 验证网络连通性
-ping chsoc.com
-curl -I https://chsoc.com/mediawiki
+ping wiki.example.com
+curl -I https://wiki.example.com/mediawiki
 
 # 3. 确保已安装必要软件
 sudo apt-get update
@@ -43,9 +43,9 @@ cd mediawiki-editor
 source config/mediawiki-config-example.sh
 
 # 或手动设置环境变量
-export MEDIAWIKI_URL="https://chsoc.com/mediawiki"
-export MEDIAWIKI_USERNAME="OpenClaw"
-export MEDIAWIKI_PASSWORD="123456qwE."
+export MEDIAWIKI_URL="https://wiki.example.com/mediawiki"
+export MEDIAWIKI_USERNAME="your_username"
+export MEDIAWIKI_PASSWORD="your_password"
 export MEDIAWIKI_API_PATH="/w/api.php"
 ```
 
@@ -67,12 +67,12 @@ npm install
 #### 建立SSH隧道
 ```bash
 # 从外部服务器建立隧道到内部网络
-ssh -L 8080:chsoc.com:443 user@内部网关IP
+ssh -L 8080:wiki.example.com:443 user@内部网关IP
 
 # 在新终端中配置使用隧道
 export MEDIAWIKI_URL="http://localhost:8080/mediawiki"
-export MEDIAWIKI_USERNAME="OpenClaw"
-export MEDIAWIKI_PASSWORD="123456qwE."
+export MEDIAWIKI_USERNAME="your_username"
+export MEDIAWIKI_PASSWORD="your_password"
 
 # 测试连接
 ./scripts/mediawiki-api-v2.sh test
@@ -91,13 +91,13 @@ export MEDIAWIKI_PASSWORD="123456qwE."
 ### 1. 网络连通性测试
 ```bash
 # 测试域名解析
-nslookup chsoc.com
+nslookup wiki.example.com
 
 # 测试HTTP访问
-curl -I https://chsoc.com/mediawiki/w/api.php
+curl -I https://wiki.example.com/mediawiki/w/api.php
 
 # 测试API响应
-curl "https://chsoc.com/mediawiki/w/api.php?action=query&meta=siteinfo&format=json"
+curl "https://wiki.example.com/mediawiki/w/api.php?action=query&meta=siteinfo&format=json"
 ```
 
 ### 2. MediaWiki API测试
@@ -212,7 +212,7 @@ done
 ```
 
 **解决方案:**
-1. 检查用户名是否正确（OpenClaw，注意大小写）
+1. 检查用户名是否正确（your_username，注意大小写）
 2. 验证密码是否正确
 3. 确认用户有编辑权限
 
@@ -232,7 +232,7 @@ done
 ```
 
 **解决方案:**
-1. 确认OpenClaw用户有编辑权限
+1. 确认your_username用户有编辑权限
 2. 检查用户组设置
 3. 验证页面保护状态
 
@@ -251,9 +251,9 @@ COPY . .
 RUN npm install
 
 # 设置环境变量
-ENV MEDIAWIKI_URL=https://chsoc.com/mediawiki
-ENV MEDIAWIKI_USERNAME=OpenClaw
-ENV MEDIAWIKI_PASSWORD=123456qwE.
+ENV MEDIAWIKI_URL=https://wiki.example.com/mediawiki
+ENV MEDIAWIKI_USERNAME=your_username
+ENV MEDIAWIKI_PASSWORD=your_password
 
 # 启动脚本
 CMD ["sh", "-c", "./scripts/mediawiki-api-v2.sh test"]
@@ -285,7 +285,7 @@ WantedBy=multi-user.target
 - 定期更新密码
 
 ### 2. 权限控制
-- 为OpenClaw用户分配最小必要权限
+- 为your_username用户分配最小必要权限
 - 使用bot账户而非个人账户
 - 记录所有编辑操作
 
@@ -359,7 +359,7 @@ fi
 ## 更新日志
 
 ### v2.0 (2026-02-06)
-- 用户名更新为 OpenClaw
+- 用户名更新为 your_username
 - 增强网络诊断功能
 - 改进错误处理机制
 - 添加内部网络使用指南

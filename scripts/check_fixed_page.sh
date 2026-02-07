@@ -4,18 +4,19 @@
 
 set -e
 
-URL="https://wiki.chsoc.com"
+URL="${MEDIAWIKI_URL:-https://wiki.example.com}"
+API_PATH="${MEDIAWIKI_API_PATH:-/w/api.php}"
 COOKIE_FILE="/tmp/check-fixed-cookie.txt"
 
 # 登录
 echo "登录获取会话..."
-TOKEN_RESPONSE=$(curl -s -c "$COOKIE_FILE" "${URL}/api.php?action=query&meta=tokens&type=login&format=json")
+TOKEN_RESPONSE=$(curl -s -c "$COOKIE_FILE" "${URL}${API_PATH}?action=query&meta=tokens&type=login&format=json")
 LOGIN_TOKEN=$(echo "$TOKEN_RESPONSE" | jq -r '.query.tokens.logintoken // empty')
 
-curl -s -X POST -b "$COOKIE_FILE" -c "$COOKIE_FILE" "${URL}/api.php" \
+curl -s -X POST -b "$COOKIE_FILE" -c "$COOKIE_FILE" "${URL}${API_PATH}" \
     --data-urlencode "action=login" \
-    --data-urlencode "lgname=OpenClaw" \
-    --data-urlencode "lgpassword=123456qwE." \
+    --data-urlencode "lgname=$MEDIAWIKI_USERNAME" \
+    --data-urlencode "lgpassword=$MEDIAWIKI_PASSWORD" \
     --data-urlencode "lgtoken=$LOGIN_TOKEN" \
     --data-urlencode "format=json" > /dev/null
 
@@ -26,7 +27,7 @@ echo ""
 # 检查页面
 TITLE="医案:2026-02-07-脾胃虚寒腹痛泄泻"
 RESPONSE=$(curl -s -b "$COOKIE_FILE" \
-    "${URL}/api.php?action=query&prop=revisions&titles=${TITLE}&rvprop=content&format=json")
+    "${URL}${API_PATH}?action=query&prop=revisions&titles=${TITLE}&rvprop=content&format=json")
 
 CONTENT=$(echo "$RESPONSE" | jq -r '.query.pages[].revisions[0]["*"] // ""')
 

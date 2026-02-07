@@ -5,9 +5,10 @@
 # 支持单页面上传和批量上传
 
 # 配置
-MEDIAWIKI_URL="https://wiki.chsoc.com"
-MEDIAWIKI_USERNAME="OpenClaw"
-MEDIAWIKI_PASSWORD="123456qwE."
+MEDIAWIKI_URL="${MEDIAWIKI_URL:-https://wiki.example.com}"
+API_PATH="${MEDIAWIKI_API_PATH:-/w/api.php}"
+MEDIAWIKI_USERNAME="${MEDIAWIKI_USERNAME:-your_username}"
+MEDIAWIKI_PASSWORD="${MEDIAWIKI_PASSWORD:-your_password}"
 COOKIE_FILE="/tmp/mediawiki-cookie-$$.txt"
 
 # 颜色输出
@@ -58,7 +59,8 @@ check_deps() {
 get_login_token() {
     log "获取登录token..."
     local response=$(curl -s -c "$COOKIE_FILE" \
-        "${MEDIAWIKI_URL}/api.php?action=query&meta=tokens&type=login&format=json")
+        "${MEDIAWIKI_URL}${API_PATH}?action=query&meta=tokens&type=login&format=json")
+API_PATH="${MEDIAWIKI_API_PATH:-/w/api.php}"
     
     # 调试：输出原始响应
     log "原始token响应（前100字符）: ${response:0:100}..."
@@ -93,6 +95,7 @@ login() {
     log "执行登录请求..."
     local response=$(curl -s -X POST -b "$COOKIE_FILE" -c "$COOKIE_FILE" \
         "${MEDIAWIKI_URL}/api.php" \
+API_PATH="${MEDIAWIKI_API_PATH:-/w/api.php}"
         --data-urlencode "action=login" \
         --data-urlencode "lgname=$MEDIAWIKI_USERNAME" \
         --data-urlencode "lgpassword=$MEDIAWIKI_PASSWORD" \
@@ -120,7 +123,8 @@ login() {
 get_edit_token() {
     log "获取编辑token..."
     local response=$(curl -s -b "$COOKIE_FILE" \
-        "${MEDIAWIKI_URL}/api.php?action=query&meta=tokens&type=csrf&format=json")
+        "${MEDIAWIKI_URL}${API_PATH}?action=query&meta=tokens&type=csrf&format=json")
+API_PATH="${MEDIAWIKI_API_PATH:-/w/api.php}"
     
     local token=$(echo "$response" | jq -r '.query.tokens.csrftoken // empty')
     
@@ -146,6 +150,7 @@ upload_page() {
     # 注意：curl的--data-urlencode会自动编码，但我们需要确保内容格式正确
     local response=$(curl -s -X POST -b "$COOKIE_FILE" \
         "${MEDIAWIKI_URL}/api.php" \
+API_PATH="${MEDIAWIKI_API_PATH:-/w/api.php}"
         --data-urlencode "action=edit" \
         --data-urlencode "title=$title" \
         --data-urlencode "text=$content" \
@@ -257,7 +262,9 @@ test_connection() {
     
     # 测试网络连通性
     if ! curl -s -I "${MEDIAWIKI_URL}/api.php" >/dev/null 2>&1; then
+API_PATH="${MEDIAWIKI_API_PATH:-/w/api.php}"
         error "无法连接到: ${MEDIAWIKI_URL}"
+API_PATH="${MEDIAWIKI_API_PATH:-/w/api.php}"
     fi
     
     log "网络连接正常"
@@ -269,6 +276,7 @@ test_connection() {
     echo ""
     echo "配置信息:"
     echo "  站点: $MEDIAWIKI_URL"
+API_PATH="${MEDIAWIKI_API_PATH:-/w/api.php}"
     echo "  用户名: $MEDIAWIKI_USERNAME"
     echo ""
 }
@@ -324,6 +332,7 @@ main() {
             echo ""
             echo -e "${YELLOW}配置:${NC}"
             echo "  站点: $MEDIAWIKI_URL"
+API_PATH="${MEDIAWIKI_API_PATH:-/w/api.php}"
             echo "  用户名: $MEDIAWIKI_USERNAME"
             exit 1
             ;;

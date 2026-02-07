@@ -5,9 +5,10 @@
 set -e
 
 # 配置
-URL="https://wiki.chsoc.com"
-USERNAME="OpenClaw"
-PASSWORD="123456qwE."
+URL="${MEDIAWIKI_URL:-https://wiki.example.com}"
+API_PATH="${MEDIAWIKI_API_PATH:-/w/api.php}"
+USERNAME="${MEDIAWIKI_USERNAME:-your_username}"
+PASSWORD="${MEDIAWIKI_PASSWORD:-your_password}"
 COOKIE_FILE="/tmp/fix-theory-cookie-$$.txt"
 
 # 清理
@@ -77,7 +78,7 @@ echo "  行数统计: $TOTAL_LINES 行 (空行: $EMPTY_LINES)"
 # 2. 登录
 echo ""
 echo "2. 登录..."
-TOKEN_RESPONSE=$(curl -s -c "$COOKIE_FILE" "${URL}/api.php?action=query&meta=tokens&type=login&format=json")
+TOKEN_RESPONSE=$(curl -s -c "$COOKIE_FILE" "${URL}${API_PATH}?action=query&meta=tokens&type=login&format=json")
 LOGIN_TOKEN=$(echo "$TOKEN_RESPONSE" | jq -r '.query.tokens.logintoken // empty')
 
 if [ -z "$LOGIN_TOKEN" ]; then
@@ -85,7 +86,7 @@ if [ -z "$LOGIN_TOKEN" ]; then
     exit 1
 fi
 
-LOGIN_RESPONSE=$(curl -s -X POST -b "$COOKIE_FILE" -c "$COOKIE_FILE" "${URL}/api.php" \
+LOGIN_RESPONSE=$(curl -s -X POST -b "$COOKIE_FILE" -c "$COOKIE_FILE" "${URL}${API_PATH}" \
     --data-urlencode "action=login" \
     --data-urlencode "lgname=$USERNAME" \
     --data-urlencode "lgpassword=$PASSWORD" \
@@ -104,7 +105,7 @@ echo "  ✅ 登录成功"
 # 3. 获取CSRF token
 echo ""
 echo "3. 获取CSRF token..."
-CSRF_RESPONSE=$(curl -s -b "$COOKIE_FILE" "${URL}/api.php?action=query&meta=tokens&type=csrf&format=json")
+CSRF_RESPONSE=$(curl -s -b "$COOKIE_FILE" "${URL}${API_PATH}?action=query&meta=tokens&type=csrf&format=json")
 CSRF_TOKEN=$(echo "$CSRF_RESPONSE" | jq -r '.query.tokens.csrftoken // empty')
 
 if [ -z "$CSRF_TOKEN" ]; then
@@ -120,7 +121,7 @@ echo "4. 上传修复后的页面..."
 echo "  标题: $TITLE"
 echo "  摘要: 修复理论页面格式（减少空行，优化列表）"
 
-EDIT_RESPONSE=$(curl -s -X POST -b "$COOKIE_FILE" "${URL}/api.php" \
+EDIT_RESPONSE=$(curl -s -X POST -b "$COOKIE_FILE" "${URL}${API_PATH}" \
     --data-urlencode "action=edit" \
     --data-urlencode "title=$TITLE" \
     --data-urlencode "text=$WIKITEXT" \

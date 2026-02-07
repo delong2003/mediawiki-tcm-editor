@@ -6,9 +6,10 @@
 set -e
 
 # 配置
-URL="https://wiki.chsoc.com"
-USERNAME="OpenClaw"
-PASSWORD="123456qwE."
+URL="${MEDIAWIKI_URL:-https://wiki.example.com}"
+API_PATH="${MEDIAWIKI_API_PATH:-/w/api.php}"
+USERNAME="${MEDIAWIKI_USERNAME:-your_username}"
+PASSWORD="${MEDIAWIKI_PASSWORD:-your_password}"
 COOKIE_FILE="/tmp/wiki-batch-cookie-$$.txt"
 CASES_DIR="${1:-cases/pending}"
 
@@ -50,7 +51,7 @@ echo ""
 
 # 1. 获取登录token
 echo "步骤1: 获取登录token..."
-TOKEN_RESPONSE=$(curl -s -c "$COOKIE_FILE" "${URL}/api.php?action=query&meta=tokens&type=login&format=json")
+TOKEN_RESPONSE=$(curl -s -c "$COOKIE_FILE" "${URL}${API_PATH}?action=query&meta=tokens&type=login&format=json")
 LOGIN_TOKEN=$(echo "$TOKEN_RESPONSE" | jq -r '.query.tokens.logintoken // empty')
 
 if [ -z "$LOGIN_TOKEN" ] || [ "$LOGIN_TOKEN" = "null" ]; then
@@ -62,7 +63,7 @@ echo "  ✅ 登录token获取成功"
 
 # 2. 登录
 echo "步骤2: 登录..."
-LOGIN_RESPONSE=$(curl -s -X POST -b "$COOKIE_FILE" -c "$COOKIE_FILE" "${URL}/api.php" \
+LOGIN_RESPONSE=$(curl -s -X POST -b "$COOKIE_FILE" -c "$COOKIE_FILE" "${URL}${API_PATH}" \
     --data-urlencode "action=login" \
     --data-urlencode "lgname=$USERNAME" \
     --data-urlencode "lgpassword=$PASSWORD" \
@@ -80,7 +81,7 @@ echo "  ✅ 登录成功: $USERNAME"
 
 # 3. 获取CSRF token（先获取一次，后面可以复用）
 echo "步骤3: 获取CSRF token..."
-CSRF_RESPONSE=$(curl -s -b "$COOKIE_FILE" "${URL}/api.php?action=query&meta=tokens&type=csrf&format=json")
+CSRF_RESPONSE=$(curl -s -b "$COOKIE_FILE" "${URL}${API_PATH}?action=query&meta=tokens&type=csrf&format=json")
 CSRF_TOKEN=$(echo "$CSRF_RESPONSE" | jq -r '.query.tokens.csrftoken // empty')
 
 if [ -z "$CSRF_TOKEN" ] || [ "$CSRF_TOKEN" = "null" ]; then
@@ -137,7 +138,7 @@ for case_file in "${case_files[@]}"; do
     
     # 上传页面
     echo "  正在上传..."
-    EDIT_RESPONSE=$(curl -s -X POST -b "$COOKIE_FILE" "${URL}/api.php" \
+    EDIT_RESPONSE=$(curl -s -X POST -b "$COOKIE_FILE" "${URL}${API_PATH}" \
         --data-urlencode "action=edit" \
         --data-urlencode "title=$title" \
         --data-urlencode "text=$wikitext" \

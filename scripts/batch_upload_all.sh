@@ -135,14 +135,14 @@ if [ $fail_count -eq 0 ]; then
     for case_file in "${MEDICAL_CASES[@]}"; do
         title=$(jq -r '.title // empty' "$case_file" 2>/dev/null)
         if [ -n "$title" ]; then
-            echo "  - https://wiki.chsoc.com/index.php?title=$(echo "$title" | sed 's/ /_/g')"
+            echo "  - https://wiki.example.com/index.php?title=$(echo "$title" | sed 's/ /_/g')"
         fi
     done
     echo "方剂:"
     for prescription_file in "${PRESCRIPTIONS[@]}"; do
         title=$(jq -r '.title // empty' "$prescription_file" 2>/dev/null)
         if [ -n "$title" ]; then
-            echo "  - https://wiki.chsoc.com/index.php?title=$(echo "$title" | sed 's/ /_/g')"
+            echo "  - https://wiki.example.com/index.php?title=$(echo "$title" | sed 's/ /_/g')"
         fi
     done
 elif [ $success_count -eq 0 ]; then

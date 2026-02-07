@@ -5,10 +5,21 @@
 
 set -e
 
-# 配置
-URL="https://wiki.chsoc.com"
-USERNAME="OpenClaw"
-PASSWORD="123456qwE."
+# 配置 - 从环境变量读取，或使用默认值
+URL="${MEDIAWIKI_URL:-https://wiki.example.com}"
+USERNAME="${MEDIAWIKI_USERNAME:-your_username}"
+PASSWORD="${MEDIAWIKI_PASSWORD:-your_password}"
+API_PATH="${MEDIAWIKI_API_PATH:-/w/api.php}"
+
+# 检查是否使用默认值（提示用户配置）
+if [ "$URL" = "https://wiki.example.com" ] || [ "$USERNAME" = "your_username" ] || [ "$PASSWORD" = "your_password" ]; then
+    echo "⚠️  警告: 使用默认配置，请设置环境变量或编辑配置文件"
+    echo "   1. 复制 config/mediawiki-config-template.sh 为 config/mediawiki-config.sh"
+    echo "   2. 填写您的wiki站点凭据"
+    echo "   3. source config/mediawiki-config.sh"
+    echo ""
+fi
+
 COOKIE_FILE="/tmp/wiki-prescription-upload-cookie-$$.txt"
 
 # 清理
@@ -72,7 +83,7 @@ fi
 # 2. 登录
 echo ""
 echo "步骤2: 登录..."
-TOKEN_RESPONSE=$(curl -s -c "$COOKIE_FILE" "${URL}/api.php?action=query&meta=tokens&type=login&format=json")
+TOKEN_RESPONSE=$(curl -s -c "$COOKIE_FILE" "${URL}${API_PATH}?action=query&meta=tokens&type=login&format=json")
 LOGIN_TOKEN=$(echo "$TOKEN_RESPONSE" | jq -r '.query.tokens.logintoken // empty')
 
 if [ -z "$LOGIN_TOKEN" ]; then
@@ -80,7 +91,7 @@ if [ -z "$LOGIN_TOKEN" ]; then
     exit 1
 fi
 
-LOGIN_RESPONSE=$(curl -s -X POST -b "$COOKIE_FILE" -c "$COOKIE_FILE" "${URL}/api.php" \
+LOGIN_RESPONSE=$(curl -s -X POST -b "$COOKIE_FILE" -c "$COOKIE_FILE" "${URL}${API_PATH}" \
     --data-urlencode "action=login" \
     --data-urlencode "lgname=$USERNAME" \
     --data-urlencode "lgpassword=$PASSWORD" \
@@ -99,7 +110,7 @@ echo "  ✅ 登录成功"
 # 3. 获取CSRF token
 echo ""
 echo "步骤3: 获取CSRF token..."
-CSRF_RESPONSE=$(curl -s -b "$COOKIE_FILE" "${URL}/api.php?action=query&meta=tokens&type=csrf&format=json")
+CSRF_RESPONSE=$(curl -s -b "$COOKIE_FILE" "${URL}${API_PATH}?action=query&meta=tokens&type=csrf&format=json")
 CSRF_TOKEN=$(echo "$CSRF_RESPONSE" | jq -r '.query.tokens.csrftoken // empty')
 
 if [ -z "$CSRF_TOKEN" ]; then
@@ -115,7 +126,7 @@ echo "步骤4: 上传方剂页面..."
 echo "  标题: $TITLE"
 echo "  摘要: 基于彭子益圆运动理论的方剂解析"
 
-EDIT_RESPONSE=$(curl -s -X POST -b "$COOKIE_FILE" "${URL}/api.php" \
+EDIT_RESPONSE=$(curl -s -X POST -b "$COOKIE_FILE" "${URL}${API_PATH}" \
     --data-urlencode "action=edit" \
     --data-urlencode "title=$TITLE" \
     --data-urlencode "text=$WIKITEXT" \

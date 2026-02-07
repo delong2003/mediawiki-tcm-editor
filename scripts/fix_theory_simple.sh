@@ -4,9 +4,10 @@
 
 set -e
 
-URL="https://wiki.chsoc.com"
-USER="OpenClaw"
-PASS="123456qwE."
+URL="${MEDIAWIKI_URL:-https://wiki.example.com}"
+API_PATH="${MEDIAWIKI_API_PATH:-/w/api.php}"
+USER="${MEDIAWIKI_USERNAME:-your_username}"
+PASS="${MEDIAWIKI_PASSWORD:-your_password}"
 COOKIE="/tmp/theory-fix-cookie-$$.txt"
 TITLE="理论:彭子益圆运动理论"
 FILE="examples/theory_example.json"
@@ -26,10 +27,10 @@ echo "  长度: ${#WIKI} 字符"
 # 登录
 echo ""
 echo "2. 登录..."
-TOKEN_RESP=$(curl -s -c "$COOKIE" "${URL}/api.php?action=query&meta=tokens&type=login&format=json")
+TOKEN_RESP=$(curl -s -c "$COOKIE" "${URL}${API_PATH}?action=query&meta=tokens&type=login&format=json")
 LOGIN_TOK=$(echo "$TOKEN_RESP" | jq -r '.query.tokens.logintoken // empty')
 
-curl -s -X POST -b "$COOKIE" -c "$COOKIE" "${URL}/api.php" \
+curl -s -X POST -b "$COOKIE" -c "$COOKIE" "${URL}${API_PATH}" \
     --data-urlencode "action=login" \
     --data-urlencode "lgname=$USER" \
     --data-urlencode "lgpassword=$PASS" \
@@ -37,13 +38,13 @@ curl -s -X POST -b "$COOKIE" -c "$COOKIE" "${URL}/api.php" \
     --data-urlencode "format=json" > /dev/null
 
 # CSRF token
-CSRF_RESP=$(curl -s -b "$COOKIE" "${URL}/api.php?action=query&meta=tokens&type=csrf&format=json")
+CSRF_RESP=$(curl -s -b "$COOKIE" "${URL}${API_PATH}?action=query&meta=tokens&type=csrf&format=json")
 CSRF_TOK=$(echo "$CSRF_RESP" | jq -r '.query.tokens.csrftoken // empty')
 
 # 上传
 echo ""
 echo "3. 上传修复版..."
-RESP=$(curl -s -X POST -b "$COOKIE" "${URL}/api.php" \
+RESP=$(curl -s -X POST -b "$COOKIE" "${URL}${API_PATH}" \
     --data-urlencode "action=edit" \
     --data-urlencode "title=$TITLE" \
     --data-urlencode "text=$WIKI" \

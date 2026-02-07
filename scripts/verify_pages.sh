@@ -6,9 +6,10 @@
 set -e
 
 # 配置
-URL="https://wiki.chsoc.com"
-USERNAME="OpenClaw"
-PASSWORD="123456qwE."
+URL="${MEDIAWIKI_URL:-https://wiki.example.com}"
+API_PATH="${MEDIAWIKI_API_PATH:-/w/api.php}"
+USERNAME="${MEDIAWIKI_USERNAME:-your_username}"
+PASSWORD="${MEDIAWIKI_PASSWORD:-your_password}"
 COOKIE_FILE="/tmp/wiki-verify-cookie-$$.txt"
 
 # 要验证的医案页面
@@ -41,7 +42,7 @@ done
 
 # 登录获取cookie
 echo "步骤1: 登录获取会话..."
-TOKEN_RESPONSE=$(curl -s -c "$COOKIE_FILE" "${URL}/api.php?action=query&meta=tokens&type=login&format=json")
+TOKEN_RESPONSE=$(curl -s -c "$COOKIE_FILE" "${URL}${API_PATH}?action=query&meta=tokens&type=login&format=json")
 LOGIN_TOKEN=$(echo "$TOKEN_RESPONSE" | jq -r '.query.tokens.logintoken // empty')
 
 if [ -z "$LOGIN_TOKEN" ]; then
@@ -49,7 +50,7 @@ if [ -z "$LOGIN_TOKEN" ]; then
     exit 1
 fi
 
-LOGIN_RESPONSE=$(curl -s -X POST -b "$COOKIE_FILE" -c "$COOKIE_FILE" "${URL}/api.php" \
+LOGIN_RESPONSE=$(curl -s -X POST -b "$COOKIE_FILE" -c "$COOKIE_FILE" "${URL}${API_PATH}" \
     --data-urlencode "action=login" \
     --data-urlencode "lgname=$USERNAME" \
     --data-urlencode "lgpassword=$PASSWORD" \
@@ -79,7 +80,7 @@ for case_title in "${CASES[@]}"; do
     
     # 检查页面是否存在
     PAGE_RESPONSE=$(curl -s -b "$COOKIE_FILE" \
-        "${URL}/api.php?action=query&prop=info&titles=${case_title}&format=json")
+        "${URL}${API_PATH}?action=query&prop=info&titles=${case_title}&format=json")
     
     PAGE_EXISTS=$(echo "$PAGE_RESPONSE" | jq -r '.query.pages[].missing // empty')
     
@@ -89,7 +90,7 @@ for case_title in "${CASES[@]}"; do
         
         # 获取页面内容前200字符（调试）
         CONTENT_RESPONSE=$(curl -s -b "$COOKIE_FILE" \
-            "${URL}/api.php?action=query&prop=revisions&titles=${case_title}&rvprop=content&format=json" 2>/dev/null || true)
+            "${URL}${API_PATH}?action=query&prop=revisions&titles=${case_title}&rvprop=content&format=json" 2>/dev/null || true)
         
         CONTENT_LENGTH=$(echo "$CONTENT_RESPONSE" | jq -r '.query.pages[].revisions[0]["*"] // ""' | wc -c)
         

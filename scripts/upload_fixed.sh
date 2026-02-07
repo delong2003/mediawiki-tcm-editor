@@ -6,9 +6,10 @@
 set -e
 
 # 配置
-MEDIAWIKI_URL="https://wiki.chsoc.com"
-MEDIAWIKI_USERNAME="OpenClaw"
-MEDIAWIKI_PASSWORD="123456qwE."
+MEDIAWIKI_URL="${MEDIAWIKI_URL:-https://wiki.example.com}"
+API_PATH="${MEDIAWIKI_API_PATH:-/w/api.php}"
+MEDIAWIKI_USERNAME="${MEDIAWIKI_USERNAME:-your_username}"
+MEDIAWIKI_PASSWORD="${MEDIAWIKI_PASSWORD:-your_password}"
 COOKIE_FILE="/tmp/mediawiki-fixed-cookie-$$.txt"
 
 # 清理函数
@@ -50,7 +51,8 @@ login() {
     # 1. 获取登录token
     echo_color blue "[登录] 获取登录token..."
     local token_response=$(curl -s -c "$COOKIE_FILE" \
-        "${MEDIAWIKI_URL}/api.php?action=query&meta=tokens&type=login&format=json")
+        "${MEDIAWIKI_URL}${API_PATH}?action=query&meta=tokens&type=login&format=json")
+API_PATH="${MEDIAWIKI_API_PATH:-/w/api.php}"
     
     local login_token=$(echo "$token_response" | jq -r '.query.tokens.logintoken // empty')
     
@@ -66,6 +68,7 @@ login() {
     echo_color blue "[登录] 执行登录请求..."
     local login_response=$(curl -s -X POST -b "$COOKIE_FILE" -c "$COOKIE_FILE" \
         "${MEDIAWIKI_URL}/api.php" \
+API_PATH="${MEDIAWIKI_API_PATH:-/w/api.php}"
         --data-urlencode "action=login" \
         --data-urlencode "lgname=$MEDIAWIKI_USERNAME" \
         --data-urlencode "lgpassword=$MEDIAWIKI_PASSWORD" \
@@ -87,7 +90,8 @@ login() {
 get_edit_token() {
     echo_color blue "[token] 获取编辑token..."
     local token_response=$(curl -s -b "$COOKIE_FILE" \
-        "${MEDIAWIKI_URL}/api.php?action=query&meta=tokens&type=csrf&format=json")
+        "${MEDIAWIKI_URL}${API_PATH}?action=query&meta=tokens&type=csrf&format=json")
+API_PATH="${MEDIAWIKI_API_PATH:-/w/api.php}"
     
     local edit_token=$(echo "$token_response" | jq -r '.query.tokens.csrftoken // empty')
     
@@ -114,6 +118,7 @@ upload_page() {
     # 执行编辑请求
     local edit_response=$(curl -s -X POST -b "$COOKIE_FILE" \
         "${MEDIAWIKI_URL}/api.php" \
+API_PATH="${MEDIAWIKI_API_PATH:-/w/api.php}"
         --data-urlencode "action=edit" \
         --data-urlencode "title=$title" \
         --data-urlencode "text=$content" \
@@ -143,9 +148,11 @@ test_connection() {
     
     # 测试网络
     if curl -s -I "${MEDIAWIKI_URL}/api.php" >/dev/null 2>&1; then
+API_PATH="${MEDIAWIKI_API_PATH:-/w/api.php}"
         echo_color green "[成功] 网络连接正常"
     else
         echo_color red "[错误] 无法连接到: ${MEDIAWIKI_URL}"
+API_PATH="${MEDIAWIKI_API_PATH:-/w/api.php}"
         exit 1
     fi
     
@@ -156,6 +163,7 @@ test_connection() {
     echo ""
     echo "配置信息:"
     echo "  站点: $MEDIAWIKI_URL"
+API_PATH="${MEDIAWIKI_API_PATH:-/w/api.php}"
     echo "  用户名: $MEDIAWIKI_USERNAME"
 }
 
@@ -261,6 +269,7 @@ main() {
             echo ""
             echo_color yellow "配置:"
             echo "  站点: $MEDIAWIKI_URL"
+API_PATH="${MEDIAWIKI_API_PATH:-/w/api.php}"
             echo "  用户名: $MEDIAWIKI_USERNAME"
             exit 1
             ;;
